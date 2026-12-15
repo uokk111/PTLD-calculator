@@ -76,8 +76,15 @@ section p,section li{max-width:none}
 .disclaimer{background:var(--panel);border-left:4px solid var(--blue);border-radius:0 10px 10px 0;padding:12px 16px;margin:16px 0;font-size:14.5px}
 .meta-footer{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px;color:var(--mute);display:grid;gap:4px}
 .meta-footer a{color:var(--blue)}
-details{margin-top:14px}
-summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:0 16px}
+details[open]{padding-bottom:14px}
+summary{cursor:pointer;font-weight:600;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:12px;list-style:none}
+summary::-webkit-details-marker{display:none}
+.sum-left{display:inline-flex;align-items:center;gap:8px}
+.sum-left::before{content:"";width:8px;height:8px;border-right:2px solid var(--blue);border-bottom:2px solid var(--blue);transform:rotate(-45deg);transition:transform .15s ease;flex:none}
+details[open] .sum-left::before{transform:rotate(45deg)}
+.sum-hint{font-size:13px;font-weight:400;color:var(--mute)}
+details[open] .sum-hint{display:none}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;font-size:14px}
 td,th{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;white-space:nowrap}
@@ -99,7 +106,7 @@ code{font-size:14px;overflow-wrap:anywhere}
 </div></header>
 
 <main class="band"><div class="wrap">
- <form id="f" novalidate>
+ <form id="f" novalidate autocomplete="off">
   <div class="elig-box">
    <strong data-t="eligTitle">适用人群（Landmark 第 45 天）</strong>
    <span data-t="elig">单倍体造血干细胞移植后存活至第 45 天、且第 45 天前未发生 PTLD 的患者。</span>
@@ -115,14 +122,14 @@ code{font-size:14px;overflow-wrap:anywhere}
 
   <div>
    <label for="cd3" data-t="cd3">1 个月 CD3⁺ T 细胞绝对计数</label>
-   <div class="row"><input id="cd3" type="number" inputmode="decimal" min="0" step="any" value="0.06"><select id="cd3u" aria-label="CD3 unit"><option value="g">×10⁹/L</option><option value="u">cells/μL</option></select></div>
-   <div class="hint" data-t="cd3h">移植后第 45 天及以前完成的首次免疫重建检测。未检出请填 0。</div>
+   <div class="row"><input id="cd3" type="number" inputmode="decimal" min="0" step="any" value="0.06" autocomplete="off"><select id="cd3u" aria-label="CD3 unit"><option value="g">×10⁹/L</option><option value="u">cells/μL</option></select></div>
+   <div class="hint" data-t="cd3h">移植后第45天及以前完成的首次免疫重建检测。检验报告明确记录为0时请输入0，未检测或结果缺失时请勿填写0。</div>
    <div class="warn" id="cd3w" role="alert"></div>
    <div class="warn-soft" id="cd3sw" role="status"><span id="cd3swt"></span><button type="button" id="cd3fix"></button></div>
   </div>
   <div>
    <label for="mo" data-t="mo">1 个月单核细胞绝对计数</label>
-   <div class="row"><input id="mo" type="number" inputmode="decimal" min="0" step="any" value="0.6"><select id="mou" aria-label="Monocyte unit"><option value="g">×10⁹/L</option><option value="u">cells/μL</option></select></div>
+   <div class="row"><input id="mo" type="number" inputmode="decimal" min="0" step="any" value="0.6" autocomplete="off"><select id="mou" aria-label="Monocyte unit"><option value="g">×10⁹/L</option><option value="u">cells/μL</option></select></div>
    <div class="hint" data-t="moh">与 CD3 同次检测的血常规结果。</div>
    <div class="warn" id="mow" role="alert"></div>
    <div class="warn-soft" id="mosw" role="status"><span id="moswt"></span><button type="button" id="mofix"></button></div>
@@ -140,6 +147,7 @@ code{font-size:14px;overflow-wrap:anywhere}
  <div class="res" aria-live="polite">
   <h2 data-t="r180">截至移植后 180 天 PTLD 累积风险</h2>
   <div class="big"><b id="p180">–</b><span class="grp" id="g"></span></div>
+  <p class="note" data-t="unroundNote" style="margin-top:8px">风险分组依据未经四舍五入的预测概率确定。</p>
   <div class="scale">
    <div class="pin"><s id="pin"></s></div>
    <div class="track"><i style="width:10%;background:var(--lo)"></i><i style="width:23.33%;background:var(--mid)"></i><i style="width:66.67%;background:var(--hi)"></i></div>
@@ -183,7 +191,7 @@ code{font-size:14px;overflow-wrap:anywhere}
   </div>
  </div>
  <details>
-  <summary data-t="calc">计算公式与参数</summary>
+  <summary><span class="sum-left" data-t="calc">计算公式与参数</span><span class="sum-hint" data-t="calcHint">点击展开</span></summary>
   <p><code>LP = −1.16986 × log10(CD3 + 0.001) + 0.72702 × log10(Mono + 0.01) + β(disease) + β(relation)</code></p>
   <p><code>CIF(t) = Σ<sub>u≤t</sub> S(u−) · [ΔH₁(u)e<sup>LP</sup> / (ΔH₁(u)e<sup>LP</sup> + ΔH₂(u))] · [1 − exp(−ΔH₁(u)e<sup>LP</sup> − ΔH₂(u))]</code>, <code>S(u−) = exp(−H₁(u−)e<sup>LP</sup> − H₂(u−))</code></p>
   <div class="scroll"><table id="coef"></table></div>
@@ -229,15 +237,15 @@ const T={
   eligTitle:"适用人群（Landmark 第 45 天）",
   elig:"单倍体造血干细胞移植后存活至第 45 天、且第 45 天前未发生 PTLD 的患者。",
   presets:"示例：",preLo:"低危",preMid:"中危",preHi:"高危",reset:"恢复默认",
-  cd3:"1 个月 CD3⁺ T 细胞绝对计数",cd3h:"移植后第 45 天及以前完成的首次免疫重建检测。未检出请填 0。",
+  cd3:"1 个月 CD3⁺ T 细胞绝对计数",cd3h:"移植后第45天及以前完成的首次免疫重建检测。检验报告明确记录为0时请输入0，未检测或结果缺失时请勿填写0。",
   mo:"1 个月单核细胞绝对计数",moh:"与 CD3 同次检测的血常规结果。",
   dx:"原发病",rel:"供受者关系",
-  r180:"截至移植后 180 天 PTLD 累积风险",
+  r180:"截至移植后 180 天 PTLD 累积风险",unroundNote:"风险分组依据未经四舍五入的预测概率确定。",
   lo:"低危 <3%",mid:"中危 3%–<10%",hi:"高危 ≥10%",
   r90:"截至 90 天累积风险",avg:"研究人群平均 180 天风险",
   cifnote:"风险为累积发生率（CIF），已将 PTLD 前死亡作为竞争事件。风险分层切点为 180 天 3% 与 10%（临床风险分层阈值）。",
   copy:"复制结果摘要",copied:"已复制到剪贴板",copyFail:"复制失败，请手动记录",
-  about:"模型说明与使用限制",calc:"计算公式与参数",
+  about:"模型说明与使用限制",calc:"计算公式与参数",calcHint:"点击展开",
   lpnote:"t 为距第 45 天的天数（90 天 = 45，180 天 = 135）。H₁、H₂ 为 PTLD 与竞争死亡的 Breslow 基线累积风险。",
   G:["低危","中危","高危"],
   neg:"请输入不小于 0 的数值（若未检出请明确填写 0）。",
@@ -254,15 +262,15 @@ const T={
   eligTitle:"Target population (Day-45 landmark)",
   elig:"Haploidentical HSCT recipients alive and PTLD-free at day 45.",
   presets:"Examples:",preLo:"Low risk",preMid:"Intermediate",preHi:"High risk",reset:"Reset",
-  cd3:"Month-1 CD3⁺ T-cell absolute count",cd3h:"First immune reconstitution test completed on or before day 45. Enter 0 if undetectable.",
+  cd3:"Month-1 CD3⁺ T-cell absolute count",cd3h:"Use the first immune reconstitution assessment performed on or before day 45 after transplantation. Enter 0 only if the laboratory report explicitly records a value of 0. Do not enter 0 for missing or unavailable results.",
   mo:"Month-1 monocyte absolute count",moh:"From the blood count taken with the CD3 test.",
   dx:"Primary disease",rel:"Donor–recipient relationship",
-  r180:"Cumulative PTLD risk by day 180",
+  r180:"Cumulative PTLD risk by day 180",unroundNote:"Risk groups are determined using unrounded predicted probabilities.",
   lo:"Low <3%",mid:"Intermediate 3%–<10%",hi:"High ≥10%",
   r90:"Cumulative risk by day 90",avg:"Average 180-day risk in the study cohort",
   cifnote:"Risks are cumulative incidences (CIF) with death before PTLD as a competing event. Risk groups use 180-day cut-offs of 3% and 10%.",
   copy:"Copy summary",copied:"Copied to clipboard",copyFail:"Copy failed; please copy manually",
-  about:"Model details and limitations",calc:"Formula and parameters",
+  about:"Model details and limitations",calc:"Formula and parameters",calcHint:"Click to expand",
   lpnote:"t is days since day 45 (day 90 = 45, day 180 = 135). H₁ and H₂ are Breslow baseline cumulative hazards for PTLD and competing death.",
   G:["Low risk","Intermediate risk","High risk"],
   neg:"Please enter a value of 0 or more (enter 0 explicitly if undetectable).",
@@ -311,14 +319,13 @@ function run(){
  $("copyMsg").textContent="";
  const c=val("cd3","cd3u","cd3w","cd3sw","cd3swt","cd3fix",7.6);
  const m=val("mo","mou","mow","mosw","moswt","mofix",3.5);
- try{localStorage.setItem("ptld-in",JSON.stringify(Object.fromEntries(fields.map(f=>[f,$(f).value]))))}catch(e){}
  if(c===null||m===null){
   $("p180").textContent="–";$("p90").textContent="–";$("g").textContent="";
   $("pin").style.display="none";$("lpv").textContent="";
   $("copyBtn").disabled=true;lastSummary="";return;
  }
  const L=P.lp(c,m,$("dx").value,$("rel").value),r1=P.cif(L,135),r0=P.cif(L,45);
- const pct=x=>(x*100).toFixed(1)+"%",p180s=pct(r1),p90s=pct(r0);
+ const pct=x=>(x*100).toFixed(2)+"%",p180s=pct(r1),p90s=pct(r0);
  $("p180").textContent=p180s;$("p90").textContent=p90s;
  const gi=r1<0.03?0:r1<0.10?1:2,grp=T[lang].G[gi];
  $("g").textContent=grp;$("g").style.background=["var(--lo)","var(--mid)","var(--hi)"][gi];
@@ -341,7 +348,7 @@ $("copyBtn").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(lastSummary);$("copyMsg").textContent=T[lang].copied;}
  catch(e){$("copyMsg").textContent=T[lang].copyFail;}
 });
-try{const s=JSON.parse(localStorage.getItem("ptld-in")||"null");if(s){fillSelects();for(const f of fields)if(s[f]!=null)$(f).value=s[f];}}catch(e){}
+try{localStorage.removeItem("ptld-in");}catch(e){}
 $("f").addEventListener("input",run);$("f").addEventListener("change",run);$("f").addEventListener("submit",e=>e.preventDefault());
 $("lzh").addEventListener("click",()=>setLang("zh"));$("len").addEventListener("click",()=>setLang("en"));
 setLang(lang);
